@@ -19,6 +19,12 @@ keccak-256(address) = da79d40f723bb16c2ad65273c52a884b29ed5e58ecc08c40d10bd1b1ce
 Derived melody: G5 D4 E4 C5 A4 A5 E5 G5
 Derived rhythm: 0.5 0.5 0.5 1 1 0.5 0.5 1 beats
 
+Revision (r2): staff-note stems thickened from 3 px to 5 px and the
+eighth-note flags redrawn as bold double-swept curves (was a single thin
+2 px hook that read as a smudge at a glance), so the melody — the focus of
+the image — is legible immediately. Same treatment for the decorative
+quavers so every flag in the frame matches.
+
 Run: python3 main.py  ->  /output/entry.png
 """
 
@@ -230,6 +236,15 @@ class Canvas:
             y = round((1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])
             self.disc(x, y, r, color)
 
+    def bold_flag(self, p0, p1, p2, color):
+        """A bold eighth-note flag: two parallel swept curves, ~9 px thick,
+        so the flag reads as a solid hook at a glance instead of a hairline."""
+        self.quad_curve(p0, p1, p2, color, r=4)
+        off = (4, 3)
+        self.quad_curve((p0[0] + off[0], p0[1] + off[1]),
+                        (p1[0] + off[0], p1[1] + off[1]),
+                        (p2[0] + off[0], p2[1] + off[1]), color, r=4)
+
     def text_width(self, s, scale):
         return len(s) * 6 * scale - scale
 
@@ -259,18 +274,22 @@ def diatonic_steps(name):
 
 
 def draw_note(cv, x, y, beats, stem_dir, color_head, color_stem):
-    """Quarter note (beats==1) or eighth note (beats==0.5) on the staff."""
+    """Quarter note (beats==1) or eighth note (beats==0.5) on the staff.
+
+    Stems are 5 px wide and eighth-note flags are bold double-swept
+    curves, so each note's value is legible at a glance.
+    """
     cv.ellipse_rot(x, y, 13, 9, -18, color_head)
     if stem_dir == "up":
-        cv.fill_rect(x + 10, y - 56, x + 12, y - 2, color_stem)
+        cv.fill_rect(x + 10, y - 56, x + 14, y - 2, color_stem)
         if beats == 0.5:
-            cv.quad_curve((x + 11, y - 56), (x + 34, y - 50), (x + 26, y - 28),
-                          color_stem, r=2)
+            cv.bold_flag((x + 12, y - 56), (x + 38, y - 52), (x + 28, y - 26),
+                         color_stem)
     else:
-        cv.fill_rect(x - 12, y + 2, x - 10, y + 56, color_stem)
+        cv.fill_rect(x - 14, y + 2, x - 10, y + 56, color_stem)
         if beats == 0.5:
-            cv.quad_curve((x - 11, y + 56), (x + 12, y + 50), (x + 4, y + 28),
-                          color_stem, r=2)
+            cv.bold_flag((x - 12, y + 56), (x + 14, y + 52), (x + 4, y + 28),
+                         color_stem)
 
 
 def draw_quaver(cv, x, y, size, color):
@@ -279,9 +298,10 @@ def draw_quaver(cv, x, y, size, color):
     ry = int(8 * size)
     cv.ellipse_rot(x, y, rx, ry, -18, color)
     sx = x + rx - 1
-    cv.fill_rect(sx, y - int(44 * size), sx + 2, y - 2, color)
-    cv.quad_curve((sx + 1, y - int(44 * size)), (sx + int(22 * size), y - int(40 * size)),
-                  (sx + int(16 * size), y - int(22 * size)), color, r=2)
+    cv.fill_rect(sx, y - int(44 * size), sx + 4, y - 2, color)
+    cv.bold_flag((sx + 2, y - int(44 * size)),
+                 (sx + int(24 * size), y - int(40 * size)),
+                 (sx + int(18 * size), y - int(22 * size)), color)
 
 
 # ---------------------------------------------------------------- render
